@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int          @id @default(autoincrement())
+  username    String       @unique
+  password    String
+  fullName    String
+  role        String       @default("siswa")
+  kelas       String?
+  createdAt   DateTime     @default(now())
+  tokens      Token[]
+  attendances Attendance[]
+}
+
+model Token {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  status    AttendanceStatus
+  note      String?
+  timestamp DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum AttendanceStatus {
+  hadir
+  izin
+  sakit
+  alpha
+}
